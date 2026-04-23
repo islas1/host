@@ -1,0 +1,753 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>Transporte Infantil - App</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <!-- Leaflet & OpenStreetMap (100% Gratis) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.css" />
+    <script src="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.js"></script>
+    <link rel="stylesheet" href="assets/css/styles.css?v=2.2" />
+  </head>
+  <body>
+    <script src="assets/js/script.js?v=1.23"></script>
+    <div id="app-container">
+      <!-- loginn -->
+      <div id="screen-login" class="screen active">
+        <div class="login-container">
+          <div class="logo-area">
+            <img src="assets/img/Pick.jpeg" alt="Logo Pick&Go Kids" class="logo-img">
+            <h1>Pick&Go Kids</h1>
+          </div>
+          <form id="login-form">
+            <div class="input-group">
+              <input
+                type="email"
+                id="login-email"
+                placeholder="Correo electrónico"
+                required
+              />
+            </div>
+            <div class="input-group">
+              <input
+                type="password"
+                id="login-password"
+                placeholder="Contraseña"
+                required
+              />
+            </div>
+            <button
+              type="submit"
+              class="btn-primary"
+              onclick="app.login(event)"
+            >
+              Iniciar Sesión
+            </button>
+          </form>
+          <a href="#" class="register-link" onclick="app.navTo('screen-register')">¿No tienes cuenta? Registrarse</a>
+        </div>
+      </div>
+
+      <!-- register -->
+      <div id="screen-register" class="screen">
+        <div class="login-container" style="padding-top: 2rem;">
+          <div class="logo-area" style="margin-bottom: 1.5rem;">
+            <h2>Crear Cuenta</h2>
+          </div>
+          <form id="register-form">
+            <div class="input-group">
+              <input type="text" id="reg-nombre" placeholder="Nombre" required />
+            </div>
+            <div class="input-group">
+              <input type="text" id="reg-apellido" placeholder="Apellido" required />
+            </div>
+            <div class="input-group">
+              <input type="email" id="reg-correo" placeholder="Correo electrónico" required />
+            </div>
+            <div class="input-group">
+              <input type="tel" id="reg-telefono" placeholder="Teléfono" />
+            </div>
+            <div class="input-group">
+              <input type="password" id="reg-password" placeholder="Contraseña" required />
+            </div>
+            <button type="submit" class="btn-primary" onclick="app.register(event)">
+              Registrarse
+            </button>
+          </form>
+          <a href="#" class="register-link" onclick="app.navTo('screen-login')">¿Ya tienes cuenta? Iniciar Sesión</a>
+          <br>
+          <a href="#" class="register-link" onclick="app.navTo('screen-register-chofer')">Soy empleado: Registrarme como Chofer</a>
+        </div>
+      </div>
+
+      <div id="screen-register-chofer" class="screen has-scroll">
+        <div class="login-container">
+          <div class="logo-area compact">
+            <h2>Registro de Chofer</h2>
+          </div>
+          <form id="register-chofer-form" class="compact-form">
+            <!-- Datos Usuario -->
+            <h4 style="margin-bottom: 0.5rem; text-align: left; color: var(--text-dark);">Datos Personales</h4>
+            <div class="form-grid">
+              <div class="input-group">
+                <input type="text" id="ch-nombre" placeholder="Nombre" required />
+              </div>
+              <div class="input-group">
+                <input type="text" id="ch-apellido" placeholder="Apellido" required />
+              </div>
+              <div class="input-group full-width">
+                <input type="email" id="ch-correo" placeholder="Correo electrónico" required />
+              </div>
+              <div class="input-group">
+                <input type="tel" id="ch-telefono" placeholder="Teléfono" required />
+              </div>
+              <div class="input-group">
+                <input type="password" id="ch-password" placeholder="Contraseña" required />
+              </div>
+            </div>
+
+            <!-- Datos Chofer -->
+            <h4 style="margin: 1.5rem 0 0.5rem 0; text-align: left; color: var(--text-dark);">Información Legal</h4>
+            <div class="form-grid">
+              <div class="input-group">
+                <input type="text" id="ch-ine" placeholder="Clave INE" required />
+              </div>
+              <div class="input-group">
+                <input type="text" id="ch-curp" placeholder="CURP" required />
+              </div>
+              <div class="input-group full-width">
+                <input type="text" id="ch-rfc" placeholder="RFC" required />
+              </div>
+              <div class="input-group full-width">
+                <input type="text" id="ch-domicilio" placeholder="Domicilio" required />
+              </div>
+              <div class="input-group full-width">
+                <input type="text" id="ch-licencia" placeholder="Num. Licencia" required />
+              </div>
+            </div>
+
+            <!-- Datos Vehiculo -->
+            <h4 style="margin: 1.5rem 0 0.5rem 0; text-align: left; color: var(--text-dark);">Información del Vehículo</h4>
+            <div class="form-grid">
+              <div class="input-group">
+                <input type="text" id="ch-marca" placeholder="Marca (Toyota)" required />
+              </div>
+              <div class="input-group">
+                <input type="text" id="ch-modelo" placeholder="Modelo (Sienna)" required />
+              </div>
+              <div class="input-group">
+                <input type="number" id="ch-anio" placeholder="Año" required />
+              </div>
+              <div class="input-group">
+                <input type="text" id="ch-color" placeholder="Color" required />
+              </div>
+              <div class="input-group full-width">
+                <input type="text" id="ch-placas" placeholder="Placas (ABX-123)" required />
+              </div>
+            </div>
+
+            <button type="submit" class="btn-primary" onclick="app.registerChofer(event)" style="margin-top: 10px;">
+              Completar Registro
+            </button>
+          </form>
+          <a href="#" class="register-link" onclick="app.navTo('screen-login')" style="margin-top: 10px;">Volver a inicio de sesión</a>
+        </div>
+      </div>
+
+      <!-- screen edit profile -->
+      <div id="screen-edit-profile" class="screen">
+        <div class="header header-flat">
+          <button class="icon-btn" onclick="app.navTo('screen-profile')">
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+          <h2>Editar Perfil</h2>
+          <div style="width: 24px"></div>
+        </div>
+        <div class="content-padded scrollable">
+          <div class="card">
+            <h3 class="section-title">Mis Datos</h3>
+            <div class="input-group">
+              <label style="font-size:0.8rem; color:var(--text-muted);">Nombre</label>
+              <input type="text" id="edit-nombre" placeholder="Nombre" />
+            </div>
+            <div class="input-group">
+              <label style="font-size:0.8rem; color:var(--text-muted);">Apellido</label>
+              <input type="text" id="edit-apellido" placeholder="Apellido" />
+            </div>
+            <div class="input-group">
+              <label style="font-size:0.8rem; color:var(--text-muted);">Teléfono</label>
+              <input type="text" id="edit-telefono" placeholder="Teléfono" />
+            </div>
+            <button class="btn-primary" style="margin-top:10px;" id="btn-guardar-perfil" onclick="app.guardarPerfil()">
+              Guardar Cambios
+            </button>
+          </div>
+
+          <div class="card" id="edit-hijos-section">
+            <h3 class="section-title">Mis Hijos</h3>
+            <div id="edit-hijos-list">
+              <!-- Hijos listados aquí -->
+            </div>
+          </div>
+
+          <div class="card" id="edit-chofer-info" style="display:none;">
+            <h3 class="section-title">Mi Chofer Asignado</h3>
+            <div id="edit-chofer-detail">
+              <!-- Info del chofer aqui -->
+            </div>
+          </div>
+
+          <div class="card" style="display: flex; justify-content: space-between; align-items: center; padding: 20px;">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <i class="fa-solid fa-moon" style="font-size: 1.2rem; color: var(--primary);"></i>
+                <span style="font-weight: 600;">Modo Oscuro</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="dark-mode-toggle" onchange="app.toggleDarkMode()">
+              <span class="toggle-slider round"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- home-->
+      <div id="screen-home" class="screen">
+        <div class="header header-curved">
+          <div class="user-greeting">
+            <img
+              src="https://ui-avatars.com/api/?name=Jonathan&background=0D8ABC&color=fff"
+              alt="Avatar"
+              class="avatar"
+            />
+            <span>Hola, Jonathan</span>
+          </div>
+          <i class="fa-regular fa-bell header-icon"></i>
+          <div class="header-curve">
+            <svg viewBox="0 0 1440 320">
+              <path
+                fill="#f3f4f6"
+                fill-opacity="1"
+                d="M0,160L80,144C160,128,320,96,480,90.7C640,85,800,107,960,138.7C1120,171,1280,213,1360,234.7L1440,256L1440,320L1360,320C1280,320,1120,320,960,320C800,320,640,320,480,320C320,320,160,320,80,320L0,320Z"
+              ></path>
+            </svg>
+          </div>
+        </div>
+
+        <div class="content-padded">
+          <h2 class="section-title">Próximo viaje</h2>
+          <div id="home-trip-container">
+            <div class="card trip-card main-trip">
+              <div class="trip-info">
+                <h3>En camino a: <strong id="home-trip-dest">...</strong></h3>
+                <p class="time-route" id="home-trip-meta">
+                  <strong id="home-trip-time">--:--</strong> AM &#8212; Cargando...
+                </p>
+              </div>
+              <button class="btn-success" onclick="app.navTo('screen-map')">
+                Ver Seguimiento
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-waves"></div>
+        </div>
+      </div>
+
+      <div id="screen-trips" class="screen">
+        <div class="header header-flat">
+          <button class="icon-btn" onclick="app.navTo('screen-home')">
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+          <h2>Viajes</h2>
+          <button class="icon-btn" onclick="app.navTo('screen-agendar')">
+            <i class="fa-solid fa-plus text-blue"></i>
+          </button>
+        </div>
+
+        <div class="content-padded scrollable has-search">
+          <div class="search-bar">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" placeholder="Buscar" />
+          </div>
+          
+          <div id="trips-list-container">
+            <!-- Trips will be loaded here dynamically -->
+          </div>
+        </div>
+
+      </div>
+
+      <!-- agendar viaje -->
+      <div id="screen-agendar" class="screen">
+        <div class="header header-flat">
+          <button class="icon-btn" onclick="app.navTo('screen-trips')">
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+          <h2>Agendar Viaje</h2>
+          <div style="width: 24px"></div>
+        </div>
+
+        <div class="content-padded scrollable">
+          <div class="card">
+            <form id="agendar-form">
+              <div id="quick-saved-places" style="margin-bottom: 1.5rem; display: flex; flex-wrap: wrap; gap: 8px;">
+                <!-- Lugares rápidos aquí -->
+              </div>
+              <div class="input-group" style="margin-bottom: 1rem;">
+                <label style="display:block; margin-bottom: 0.5rem; color: var(--text-gray); font-size: 0.9rem;">Origen</label>
+                <div style="display:flex; gap:8px;">
+                    <input type="text" id="viaje-origen" placeholder="Ej. Casa" required style="flex:1" />
+                    <button type="button" class="icon-btn-square" onclick="app.pickFromMap('viaje-origen')">
+                        <i class="fa-solid fa-map-location-dot"></i>
+                    </button>
+                </div>
+              </div>
+              <div class="input-group" style="margin-bottom: 1rem;">
+                <label style="display:block; margin-bottom: 0.5rem; color: var(--text-gray); font-size: 0.9rem;">Destino</label>
+                <div style="display:flex; gap:8px;">
+                    <input type="text" id="viaje-destino" placeholder="Ej. Escuela Primaria" required style="flex:1" />
+                    <button type="button" class="icon-btn-square" onclick="app.pickFromMap('viaje-destino')">
+                        <i class="fa-solid fa-map-location-dot"></i>
+                    </button>
+                </div>
+              </div>
+              <div class="input-group" style="margin-bottom: 1rem;">
+                <label style="display:block; margin-bottom: 0.5rem; color: var(--text-gray); font-size: 0.9rem;">Fecha y Hora</label>
+                <input type="datetime-local" id="viaje-fecha" required />
+              </div>
+              <div class="input-group" style="margin-bottom: 1rem;">
+                <label style="display:block; margin-bottom: 0.5rem; color: var(--text-gray); font-size: 0.9rem;">Hijo/a</label>
+                <select id="viaje-ninio" required style="width: 100%; padding: 0.8rem 1rem; border: 1px solid #e2e8f0; border-radius: 8px; font-family: inherit; font-size: 1rem; color: var(--text-dark); background-color: white; outline: none;">
+                  <option value="" disabled selected>Cargando hijos...</option>
+                </select>
+              </div>
+              
+              <button type="submit" class="btn-primary" onclick="app.agendarViaje(event)" style="margin-top: 1rem;">
+                Confirmar Viaje
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- vista del mapa xd-->
+      <div id="screen-map" class="screen no-scroll">
+        <div class="header header-flat absolute-header">
+          <button class="icon-btn" onclick="app.navTo('screen-home')">
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+          <h2>Viajes</h2>
+          <div style="width: 24px"></div>
+        </div>
+
+        <div class="map-container" id="map">
+          <!-- MAPBOX LOADING -->
+        </div>
+
+        <div class="map-bottom-sheet">
+          <div class="driver-info-row">
+            <img
+              id="map-partner-avatar"
+              src="https://ui-avatars.com/api/?name=Cargando&background=random"
+              alt="Avatar"
+              class="avatar-lg"
+            />
+            <div class="driver-details">
+              <h3 id="map-partner-name">Cargando...</h3>
+              <p id="map-partner-status">Buscando conexión...</p>
+            </div>
+          </div>
+          <div class="car-info-row">
+            <button class="btn-danger-sm" onclick="app.showAlert('Función SOS en desarrollo', 'info')">SOS</button>
+            <span class="car-plates" id="map-partner-desc">Esperando datos</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- vista de os choferes -->
+      <div id="screen-drivers" class="screen">
+        <div class="header header-flat">
+          <button class="icon-btn" onclick="app.navTo('screen-home')">
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+          <h2>Choferes Disponibles</h2>
+          <div style="width: 24px"></div>
+        </div>
+
+        <div class="content-padded scrollable has-search">
+          <div class="search-bar">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" placeholder="Buscar chofer..." />
+          </div>
+
+          <div id="choferes-list-container">
+            <!-- Choferes cargados aquí dinámicamente -->
+          </div>
+        </div>
+      </div>
+
+      <!-- detalles del chofer -->
+      <div id="screen-driver-detail" class="screen">
+        <div class="header header-flat">
+          <button class="icon-btn" onclick="app.navTo('screen-drivers')">
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+          <h2>Choferes Disponibles</h2>
+          <div style="width: 24px"></div>
+        </div>
+
+        <div class="content-padded scrollable">
+          <div class="card driver-profile-card">
+            <img
+              id="detail-driver-avatar"
+              src="https://ui-avatars.com/api/?name=Carlos+Perez&background=E5E7EB"
+              class="avatar-xl"
+            />
+            <div class="profile-info">
+              <h3 id="detail-driver-name">Carlos Pérez</h3>
+              <div class="stars">
+                <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i
+                ><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i
+                ><i class="fa-solid fa-star-half-stroke"></i>
+              </div>
+              <p>Zona: Norte</p>
+            </div>
+
+            <hr class="divider" />
+
+            <div class="profile-meta">
+              <p><i class="fa-solid fa-phone text-green"></i> <span id="detail-driver-phone">Teléfono</span></p>
+              <p>
+                <i class="fa-solid fa-car text-green"></i> <span id="detail-driver-vehicle">Toyota Sienna 2019</span> <span class="badge-gray" id="detail-driver-color">(Gris)</span><br />
+                <span class="plates-large" id="detail-driver-plates">ABX-123-CD</span>
+              </p>
+            </div>
+
+            <hr class="divider" />
+            <button class="btn-primary" id="btn-contratar-chofer" style="margin-bottom: 20px;">Contratar chofer</button>
+
+            <div class="comments-section" id="comments-container">
+              <!-- Comentarios dinámicos -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- chat xd -->
+      <div id="screen-chat" class="screen no-scroll">
+        <div class="header header-flat">
+          <button class="icon-btn" onclick="app.navTo('screen-profile')">
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+          <div class="chat-header-info">
+            <img
+              id="chat-user-avatar"
+              src="https://ui-avatars.com/api/?name=Cargando&background=E5E7EB"
+              class="avatar-sm"
+            />
+            <div class="chat-title">
+              <h3 id="chat-user-name">Cargando...</h3>
+              <span id="chat-user-role">Chofer</span>
+            </div>
+          </div>
+          <i class="fa-solid fa-comment icon-right"></i>
+        </div>
+
+        <div class="chat-container">
+          <div class="chat-messages" id="chat-messages-container">
+            <!-- Mensajes dinámicos -->
+          </div>
+
+          <div class="chat-input-area">
+            <input
+              type="text"
+              placeholder="Escribe un mensaje..."
+              id="chat-input"
+              onkeypress="PickGoApp.handleChat(event)"
+            />
+            <button class="emoji-btn">
+              <i class="fa-regular fa-face-smile"></i>
+            </button>
+            <button class="send-btn" onclick="app.sendMessage()">
+              <i class="fa-solid fa-paper-plane"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- vista perfil -->
+      <div id="screen-profile" class="screen">
+        <div class="header header-curved profile-header">
+          <button class="icon-btn" onclick="app.navTo('screen-home')">
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+          <h2>Mi Perfil</h2>
+          <div style="width: 24px"></div>
+          <!-- curvas -->
+          <div class="header-curve">
+            <svg viewBox="0 0 1440 320">
+              <path fill="#f8fafc" fill-opacity="1" d="M0,160L80,144C160,128,320,96,480,90.7C640,85,800,107,960,138.7C1120,171,1280,213,1360,234.7L1440,256L1440,320L1360,320C1280,320,1120,320,960,320C800,320,640,320,480,320C320,320,160,320,80,320L0,320Z"></path>
+            </svg>
+          </div>
+        </div>
+
+        <div class="content-padded profile-content">
+          <div class="profile-user-card">
+            <img src="https://ui-avatars.com/api/?name=Jonathan+Garcia&background=0D8ABC&color=fff" class="avatar-xl" alt="Jonathan Garcia" />
+            <div class="profile-user-info">
+              <h3>Jonathan Garcia</h3>
+              <p>jonathan@email.com</p>
+            </div>
+          </div>
+
+          <div class="profile-menu">
+            <div class="profile-menu-item" onclick="app.navTo('screen-hijos')" id="profile-hijos">
+              <i class="fa-solid fa-user-group item-icon text-blue"></i>
+              <span>Hijos Registrados</span>
+              <i class="fa-solid fa-chevron-right chevron"></i>
+            </div>
+            <div class="profile-menu-item" onclick="app.navTo('screen-chofer-asignado')" id="profile-chofer-asignado">
+              <i class="fa-solid fa-car-side item-icon text-darkblue"></i>
+              <span>Chofer Asignado</span>
+              <i class="fa-solid fa-chevron-right chevron"></i>
+            </div>
+            <div class="profile-menu-item" onclick="app.navTo('screen-cliente-asignado')" id="profile-cliente-asignado" style="display: none;">
+              <i class="fa-solid fa-user-check item-icon text-green"></i>
+              <span>Mi Cliente</span>
+              <i class="fa-solid fa-chevron-right chevron"></i>
+            </div>
+            <div class="profile-menu-item" onclick="app.openEditProfile()">
+              <i class="fa-solid fa-user item-icon text-blue"></i>
+              <span>Editar Perfil</span>
+              <i class="fa-solid fa-chevron-right chevron"></i>
+            </div>
+            <div class="profile-menu-item" onclick="app.navTo('screen-saved-places')">
+              <i class="fa-solid fa-location-dot item-icon text-gray"></i>
+              <span>Lugares Guardados</span>
+              <i class="fa-solid fa-chevron-right chevron"></i>
+            </div>
+            <div class="profile-menu-item" onclick="app.navTo('screen-payment-methods')">
+              <i class="fa-solid fa-credit-card item-icon text-gray"></i>
+              <span>Método de Pago</span>
+              <i class="fa-solid fa-chevron-right chevron"></i>
+            </div>
+
+            <div class="profile-menu-item logout-item border-none" onclick="app.logout()">
+              <i class="fa-solid fa-arrow-up-from-bracket item-icon text-red-logout" style="transform: rotate(-90deg);"></i>
+              <span class="text-red-logout">Cerrar Sesión</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- chofer asignado -->
+      <div id="screen-chofer-asignado" class="screen">
+        <div class="header header-flat">
+          <button class="icon-btn" onclick="app.navTo('screen-profile')">
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+          <h2>Mi Chofer Asignado</h2>
+          <div style="width: 24px"></div>
+        </div>
+        <div class="content-padded scrollable" id="chofer-asignado-content">
+          <p style="text-align:center; padding: 2rem;">Cargando...</p>
+        </div>
+      </div>
+
+      <!-- cliente asignado (para choferes) -->
+      <div id="screen-cliente-asignado" class="screen">
+        <div class="header header-flat">
+          <button class="icon-btn" onclick="app.navTo('screen-profile')">
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+          <h2>Mi Cliente</h2>
+          <div style="width: 24px"></div>
+        </div>
+        <div class="content-padded scrollable" id="cliente-asignado-content">
+          <p style="text-align:center; padding: 2rem;">Cargando...</p>
+        </div>
+      </div>
+
+      <!-- lista de hijos -->
+      <div id="screen-hijos" class="screen">
+        <div class="header header-flat">
+          <button class="icon-btn" onclick="app.navTo('screen-profile')">
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+          <h2>Hijos Registrados</h2>
+          <button class="icon-btn" onclick="app.navTo('screen-add-hijo')">
+            <i class="fa-solid fa-plus text-blue"></i>
+          </button>
+        </div>
+        <div class="content-padded scrollable">
+          <div id="hijos-list-container" style="display: flex; flex-direction: column; gap: 0.5rem;">
+            <!-- Hijos cargados aquí -->
+          </div>
+        </div>
+      </div>
+
+      <!-- add hijo -->
+      <div id="screen-add-hijo" class="screen">
+        <div class="header header-flat">
+          <button class="icon-btn" onclick="app.navTo('screen-hijos')">
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+          <h2>Registrar Hijo/a</h2>
+          <div style="width: 24px"></div>
+        </div>
+        <div class="content-padded scrollable">
+          <div class="card">
+            <form id="add-hijo-form">
+              <div class="input-group" style="margin-bottom: 1rem;">
+                <label style="display:block; margin-bottom: 0.5rem; color: var(--text-gray); font-size: 0.9rem;">Nombre</label>
+                <input type="text" id="hijo-nombre" placeholder="Nombre" required />
+              </div>
+              <div class="input-group" style="margin-bottom: 1rem;">
+                <label style="display:block; margin-bottom: 0.5rem; color: var(--text-gray); font-size: 0.9rem;">Apellido</label>
+                <input type="text" id="hijo-apellido" placeholder="Apellido" required />
+              </div>
+              <button type="submit" class="btn-primary" onclick="app.registrarHijo(event)" style="margin-top: 1rem;">
+                Guardar
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Métodos de pago -->
+      <div id="screen-payment-methods" class="screen">
+        <div class="header header-flat">
+          <button class="icon-btn" onclick="app.navTo('screen-profile')">
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+          <h2>Métodos de Pago</h2>
+          <div style="width: 24px"></div>
+        </div>
+        <div class="content-padded scrollable">
+            <h3 class="section-title">Mis Tarjetas</h3>
+            <div id="cards-list-container">
+                <!-- Tarjetas aparecerán aquí -->
+            </div>
+
+            <h3 class="section-title" style="margin-top: 2rem;">Añadir Nueva Tarjeta</h3>
+            <div class="add-card-form">
+                <form id="payment-form">
+                    <div class="input-group">
+                        <label style="display:block; margin-bottom: 0.5rem; color: var(--text-gray); font-size: 0.9rem;">Tipo de Pago</label>
+                        <select id="payment-tipo" style="width: 100%; padding: 0.8rem 1rem; border: 1px solid #e2e8f0; border-radius: 8px; font-family: inherit; font-size: 1rem; color: var(--text-dark); background-color: white; outline: none; margin-bottom: 1rem;" onchange="PickGoApp.togglePaymentFields()">
+                            <option value="tarjeta">Tarjeta</option>
+                            <option value="efectivo">Efectivo</option>
+                        </select>
+                    </div>
+                    <div id="card-only-fields">
+                        <div class="input-group">
+                            <label style="display:block; margin-bottom: 0.5rem; color: var(--text-gray); font-size: 0.9rem;">Número de Tarjeta</label>
+                            <input type="text" id="card-number" placeholder="0000 0000 0000 0000" maxlength="19" />
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                            <div class="input-group">
+                                <label style="display:block; margin-bottom: 0.5rem; color: var(--text-gray); font-size: 0.9rem;">Expira (MM/AA)</label>
+                                <input type="text" id="card-expiry" placeholder="MM/AA" maxlength="5" />
+                            </div>
+                            <div class="input-group">
+                                <label style="display:block; margin-bottom: 0.5rem; color: var(--text-gray); font-size: 0.9rem;">CVV</label>
+                                <input type="password" id="card-cvv" placeholder="123" maxlength="3" />
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-primary" onclick="app.addCard()" style="margin-top: 1rem;">
+                        Guardar Método de Pago
+                    </button>
+                </form>
+            </div>
+        </div>
+      </div>
+      <!-- screen saved places -->
+      <div id="screen-saved-places" class="screen">
+        <div class="header header-flat">
+          <button class="icon-btn" onclick="app.navTo('screen-profile')">
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+          <h2>Mis Lugares</h2>
+          <button class="icon-btn" onclick="app.showAddPlaceModal()">
+            <i class="fa-solid fa-plus text-blue"></i>
+          </button>
+        </div>
+        <div class="content-padded scrollable">
+          <p class="section-description">Guarda tus direcciones frecuentes para agendar viajes más rápido.</p>
+          <div id="saved-places-list" style="display: flex; flex-direction: column; gap: 0.8rem; margin-top: 1rem;">
+            <!-- Direcciones aparecerán aquí -->
+          </div>
+        </div>
+      </div>
+
+      <!-- navegacion -->
+      <nav id="bottom-nav">
+        <div class="nav-item tab-home active" onclick="app.navTo('screen-home')" data-target="screen-home" id="nav-home">
+          <i class="fa-solid fa-house"></i>
+          <span>Inicio</span>
+        </div>
+        <div class="nav-item" onclick="app.navTo('screen-drivers')" data-target="screen-drivers" id="nav-choferes">
+          <i class="fa-solid fa-car"></i>
+          <span>Choferes</span>
+        </div>
+        <div class="nav-item" onclick="app.navTo('screen-trips')" data-target="screen-trips" id="nav-viajes">
+          <i class="fa-solid fa-map-location-dot"></i>
+          <span>Viajes</span>
+        </div>
+        <div class="nav-item chat-nav" onclick="app.navTo('screen-chat')" data-target="screen-chat" id="nav-chat">
+          <i class="fa-solid fa-comment-dots"></i>
+          <span>Chat</span>
+        </div>
+        <div class="nav-item" onclick="app.navTo('screen-profile')" data-target="screen-profile" id="nav-perfil">
+          <i class="fa-solid fa-user"></i>
+          <span>Perfil</span>
+        </div>
+      </nav>
+
+      <!-- Contenedor para Notificaciones (Toast) - Ahora dentro del frame -->
+      <div id="toast-container"></div>
+
+      <!-- Contenedor para Modales/Confirmaciones -->
+      <div id="modal-container" class="hidden">
+        <!-- Modal: Calificar y Despedir Chofer -->
+        <div id="modal-calificar-chofer" class="modal-content" style="display:none; text-align: center;">
+            <h3 style="margin-top:0;">Despedir Chofer</h3>
+            <p style="color:var(--text-muted); font-size: 0.9rem; margin-bottom: 15px;">Por favor, califica tu experiencia antes de continuar.</p>
+            
+            <div id="estrellas-calificacion" style="font-size: 2rem; color: #d1d5db; margin-bottom: 15px; cursor: pointer;">
+                <i class="fa-solid fa-star star-btn" data-val="1"></i>
+                <i class="fa-solid fa-star star-btn" data-val="2"></i>
+                <i class="fa-solid fa-star star-btn" data-val="3"></i>
+                <i class="fa-solid fa-star star-btn" data-val="4"></i>
+                <i class="fa-solid fa-star star-btn" data-val="5"></i>
+            </div>
+            
+            <textarea id="comentario-despido" placeholder="Deja un comentario (opcional)..." style="width:100%; height:80px; padding:10px; border-radius:8px; border:1px solid #e2e8f0; resize:none; margin-bottom: 15px;"></textarea>
+            
+            <div style="display:flex; gap:10px; justify-content:center;">
+                <button class="btn-primary" style="background-color: var(--danger); flex:1;" id="btn-confirmar-despido" onclick="app.enviarDespidoYCalificacion(event)">Despedir</button>
+                <button class="btn-primary" style="background-color: var(--text-gray); flex:1;" onclick="app.cerrarModalDespedir(event)">Cancelar</button>
+            </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="assets/js/script.js?v=1.10"></script>
+  </body>
+</html>
